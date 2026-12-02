@@ -243,6 +243,7 @@ describe('Model2DB', () => {
       fireEvent.click(screen.getByRole('link', { name: 'All tools' }))
       expect(leaveDialog().open).toBe(true)
       expect(within(leaveDialog()).getByText(/If you have not downloaded the code, it will be lost/)).toBeTruthy()
+      expect(document.activeElement).toBe(within(leaveDialog()).getByRole('button', { name: 'Wait' }))
       fireEvent.click(within(leaveDialog()).getByRole('button', { name: 'Wait' }))
       expect(leaveDialog().open).toBe(false)
       expect(navigate).not.toHaveBeenCalled()

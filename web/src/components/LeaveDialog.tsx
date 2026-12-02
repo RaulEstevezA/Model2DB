@@ -13,12 +13,16 @@ interface LeaveDialogProps {
 export function LeaveDialog({ open, onStay, onLeave }: LeaveDialogProps) {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
+  const stayButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const element = dialog.current
     if (!element || typeof element.showModal !== 'function') return
-    if (open && !element.open) element.showModal()
-    else if (!open) closeDialog(element)
+    if (open && !element.open) {
+      element.showModal()
+      // showModal() focuses the first button (×); Wait is the safe choice, as with autofocus
+      stayButton.current?.focus()
+    } else if (!open) closeDialog(element)
   }, [open])
 
   return (
@@ -49,7 +53,7 @@ export function LeaveDialog({ open, onStay, onLeave }: LeaveDialogProps) {
           {t.leaveText}
         </p>
         <div className="dialog__actions">
-          <button type="button" className="button" onClick={onStay} autoFocus>
+          <button type="button" className="button" ref={stayButton} onClick={onStay}>
             {t.leaveStay}
           </button>
           <button type="button" className="button button--primary" onClick={onLeave}>

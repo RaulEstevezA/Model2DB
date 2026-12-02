@@ -58,7 +58,8 @@ The parsers are the same as Mapper's: Model2DB reads everything Mapper reads and
 ## Work with other tools
 
 - **From Mapper:** "Open in Model2DB" opens the target model of a mapping in Model2DB as it is, ready to design its database. In the desktop version, Mapper exports it as a file, which **Open** reads.
-- **Projects:** "Save project" downloads the model, your decisions for each kind of database and the output settings; "Open project" continues later. "Remember in this browser" keeps the work there only, until you delete it.
+- **To DB2CRUD:** "Continue in DB2CRUD" passes the project to DB2CRUD, which writes the repositories and services of the database. In the desktop version, save the project and open it in DB2CRUD.
+- **Projects:** "Save project" downloads the model, your decisions for each kind of database and the output settings; "Open project" continues later. "Remember in this browser" keeps the work there only, until you delete it. If you leave the page without downloading the code and without remembering it, Model2DB warns you first.
 
 The formats are documented in [docs/interoperability.md](docs/interoperability.md).
 

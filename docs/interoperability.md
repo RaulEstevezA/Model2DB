@@ -1,12 +1,13 @@
 # Interoperability
 
-Model2DB works alone, and can also receive models from Mapper (and any tool of the family that writes the same handoff). Three formats make it possible.
+Model2DB works alone, and can also receive models from Mapper (and any tool of the family that writes the same handoff) and pass its project on to DB2CRUD. Four formats make it possible.
 
 | Format | What it holds | Used for |
 |---|---|---|
 | `model-schema` | Models: fields, types, nullability, enums | An input format; what other tools send |
 | `model-handoff` | One model-schema plus who sent it | Opening a model in Model2DB from another tool |
 | `model2db-project` | The input, the designs and the output settings | Saving and reopening work |
+| `db-handoff` | One model2db-project plus who sent it | Continuing in DB2CRUD |
 
 `model-schema` and `model-handoff` are shared with Api2Class and Mapper and are described in [Mapper's docs/interoperability.md](https://github.com/RaulEstevezA/Mapper/blob/main/docs/interoperability.md). Model2DB reads a model-schema like any other input (`.model.json`, or any JSON with `"format": "model-schema"`).
 
@@ -37,6 +38,22 @@ Everything received is validated (`readHandoff`): an unknown sender, a different
 ### From Mapper
 
 Mapper prepared this contract before Model2DB had its name, as "DBCreate": its "Export target model" downloads the target as a model-schema that Model2DB opens as a file. An "Open in Model2DB" action in Mapper would send `{ format: 'model-handoff', from: 'mapper', role: 'target', schema }` to `sessionStorage['model2db.incoming']` and navigate to `/tools/Model2DB/`. Mapper sends only the model; Model2DB decides everything about persistence.
+
+## Continuing in DB2CRUD (db-handoff, version 1)
+
+"Continue in DB2CRUD" (web, in the result actions) passes the whole project to DB2CRUD, which writes the repositories and services of the database. It leaves the handoff in `sessionStorage['db2crud.incoming']` and opens `https://raulesteveza.github.io/tools/DB2CRUD/` in the same tab (`core/interop/dbHandoff.ts`):
+
+```json
+{
+  "format": "db-handoff",
+  "version": 1,
+  "from": "model2db",
+  "fileName": "shop.model2db.json",
+  "project": { "format": "model2db-project", "version": 1, "...": "the project, as Save project writes it" }
+}
+```
+
+DB2CRUD reads it once, as if the project had been opened as a file, and validates it like any other project; see [DB2CRUD's docs/interoperability.md](https://github.com/RaulEstevezA/DB2CRUD/blob/main/docs/interoperability.md). The project never travels in the URL. If the browser does not keep it (storage full or blocked), Model2DB stays and says so: the project can still be saved and opened in DB2CRUD. The desktop version has no such button: its saved project opens in DB2CRUD as a file.
 
 ## model2db-project (version 1)
 

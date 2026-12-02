@@ -58,7 +58,8 @@ Los parsers son los de Mapper: Model2DB lee todo lo que lee Mapper y todo lo que
 ## Trabajar con otras herramientas
 
 - **Desde Mapper:** «Abrir en Model2DB» abre el modelo de destino de un mapeo en Model2DB tal cual, listo para diseñar su base de datos. En la versión de escritorio, Mapper lo exporta como archivo, que **Abrir** lee.
-- **Proyectos:** «Guardar proyecto» descarga el modelo, tus decisiones para cada tipo de base de datos y los ajustes de la salida; «Abrir proyecto» continúa más tarde. «Recordar en este navegador» guarda el trabajo solo ahí, hasta que lo borres.
+- **Hacia DB2CRUD:** «Continuar en DB2CRUD» pasa el proyecto a DB2CRUD, que escribe los repositorios y servicios de la base de datos. En la versión de escritorio, guarda el proyecto y ábrelo en DB2CRUD.
+- **Proyectos:** «Guardar proyecto» descarga el modelo, tus decisiones para cada tipo de base de datos y los ajustes de la salida; «Abrir proyecto» continúa más tarde. «Recordar en este navegador» guarda el trabajo solo ahí, hasta que lo borres. Si sales de la página sin descargar el código y sin recordarlo, Model2DB te avisa antes.
 
 Los formatos están documentados en [docs/interoperability.md](docs/interoperability.md) (en inglés).
 

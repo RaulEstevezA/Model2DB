@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { inputOfProject, REMEMBER_KEY, WORKSPACE_KEY } from './app/project.ts'
 import { canExclude, pendingDecisions, readInput, type InputState } from './app/workspace.ts'
 import { generate } from './core/generate/outputs.ts'
+import { createDbHandoff, sendToDb2crud } from './core/interop/dbHandoff.ts'
 import { createProject, projectFileName, readProject, type Model2DBProject } from './core/interop/project.ts'
 import { defaultRoot } from './core/model/schema.ts'
 import { modelRoles } from './core/physical/roles.ts'
@@ -24,6 +25,7 @@ import { useStoredState } from './hooks/useStoredState.ts'
 import { useUndoShortcuts } from './hooks/useUndoShortcuts.ts'
 import { useI18n } from './i18n/useI18n.ts'
 import { downloadBlob } from './utils/download.ts'
+import { DB2CRUD_URL } from './utils/links.ts'
 import { onTabListKeyDown } from './utils/tabs.ts'
 import './App.css'
 
@@ -132,6 +134,18 @@ function App() {
     downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), projectFileName(title))
   }
 
+  /** "Continue in DB2CRUD": the project goes to DB2CRUD in sessionStorage, never in the URL. */
+  function continueInDb2crud() {
+    const project = currentProject()
+    if (!project) return
+    const handoff = createDbHandoff(project, projectFileName(title))
+    leave.leaveTo(DB2CRUD_URL, () => {
+      if (sendToDb2crud(sessionStorage, handoff)) return true
+      setMessage({ text: t.continueError, kind: 'error' })
+      return false
+    })
+  }
+
   function clearSaved() {
     try {
       localStorage.removeItem(WORKSPACE_KEY)
@@ -216,6 +230,7 @@ function App() {
               onOutputChange={setOutput}
               onSettingsChange={setSettings}
               onDownload={() => setDownloaded(generated)}
+              onContinue={continueInDb2crud}
             />
           </div>
         </div>

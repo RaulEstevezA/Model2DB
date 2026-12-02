@@ -234,7 +234,7 @@ describe('Model2DB', () => {
     expect(screen.getByRole('tab', { name: 'Design' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  describe('leaving the page', () => {
+  describe('continuing in DB2CRUD and leaving the page', () => {
     const leaveDialog = () => document.querySelector('dialog') as HTMLDialogElement
 
     it('asks before leaving while the code has not been downloaded, and stays on Wait', async () => {
@@ -248,6 +248,18 @@ describe('Model2DB', () => {
       expect(navigate).not.toHaveBeenCalled()
     })
 
+    it('passes the project to DB2CRUD on Continue', async () => {
+      await renderApp()
+      await loadShop()
+      fireEvent.click(screen.getByRole('button', { name: 'Continue in DB2CRUD' }))
+      expect(sessionStorage.getItem('db2crud.incoming')).toBeNull()
+      fireEvent.click(within(leaveDialog()).getByRole('button', { name: 'Continue' }))
+      expect(navigate).toHaveBeenCalledWith('https://raulesteveza.github.io/tools/DB2CRUD/')
+      const handoff = JSON.parse(sessionStorage.getItem('db2crud.incoming') ?? '')
+      expect(handoff).toMatchObject({ format: 'db-handoff', version: 1, from: 'model2db', project: { format: 'model2db-project' } })
+      expect(handoff.fileName).toMatch(/\.model2db\.json$/)
+    })
+
     it('leaves without asking once the code is downloaded', async () => {
       URL.createObjectURL = () => 'blob:result'
       URL.revokeObjectURL = () => {}
@@ -256,6 +268,9 @@ describe('Model2DB', () => {
       fireEvent.click(screen.getByRole('button', { name: /^Download/ }))
       fireEvent.click(screen.getByRole('link', { name: 'All tools' }))
       expect(leaveDialog().open).toBe(false)
+      fireEvent.click(screen.getByRole('button', { name: 'Continue in DB2CRUD' }))
+      expect(leaveDialog().open).toBe(false)
+      expect(navigate).toHaveBeenCalledWith('https://raulesteveza.github.io/tools/DB2CRUD/')
     })
   })
 })

@@ -20,6 +20,8 @@ interface ResultPaneProps {
   onSettingsChange: (settings: OutputSettings) => void
   /** Called after the code is downloaded */
   onDownload: () => void
+  /** Passes the project to DB2CRUD */
+  onContinue: () => void
 }
 
 /** The name a file tab shows: the file's own name, and its path only when another file has the same name.
@@ -30,7 +32,7 @@ function tabLabels(names: string[]): string[] {
 }
 
 /** The schema for the chosen database, always up to date with the design. */
-export function ResultPane({ output, settings, generated, onOutputChange, onSettingsChange, onDownload }: ResultPaneProps) {
+export function ResultPane({ output, settings, generated, onOutputChange, onSettingsChange, onDownload, onContinue }: ResultPaneProps) {
   const { t } = useI18n()
   const { copied, copy } = useCopy()
   const [language, setLanguage] = useState<LanguageSupport | null>(null)
@@ -96,6 +98,9 @@ export function ResultPane({ output, settings, generated, onOutputChange, onSett
             {todos > 0 && <span className="result-pane__todos">{t.pendingInResult(todos)}</span>}
           </p>
           <div className="actions">
+            <button type="button" className="button" onClick={onContinue} disabled={!file} title={t.continueInDb2crudTitle}>
+              {t.continueInDb2crud}
+            </button>
             <button type="button" className="button" onClick={() => file && void copy(file.content)} disabled={!file}>
               {copied ? t.copied : t.copy}
             </button>

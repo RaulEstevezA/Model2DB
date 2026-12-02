@@ -2,6 +2,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const navigate = vi.hoisted(() => vi.fn())
+vi.mock('./utils/navigate.ts', () => ({ navigate }))
+
 /** In-memory Web Storage: Node 25 has its own experimental localStorage that hides jsdom's. */
 function memoryStorage(): Storage {
   const items = new Map<string, string>()
@@ -25,6 +28,13 @@ beforeAll(() => {
   Range.prototype.getBoundingClientRect = () => new DOMRect()
   document.elementFromPoint = () => null
   Element.prototype.scrollIntoView = () => {}
+  // jsdom has no modal dialogs
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.open = false
+  }
 })
 
 beforeEach(() => {
@@ -32,6 +42,7 @@ beforeEach(() => {
   sessionStorage.clear()
   localStorage.setItem('lang', 'en')
   vi.spyOn(window, 'confirm').mockReturnValue(true)
+  navigate.mockReset()
 })
 
 afterEach(() => {
@@ -221,5 +232,30 @@ describe('Model2DB', () => {
     expect(screen.getByText('Model received from Mapper.')).toBeTruthy()
     expect(sessionStorage.getItem('model2db.incoming')).toBeNull()
     expect(screen.getByRole('tab', { name: 'Design' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  describe('leaving the page', () => {
+    const leaveDialog = () => document.querySelector('dialog') as HTMLDialogElement
+
+    it('asks before leaving while the code has not been downloaded, and stays on Wait', async () => {
+      await renderApp()
+      await loadShop()
+      fireEvent.click(screen.getByRole('link', { name: 'All tools' }))
+      expect(leaveDialog().open).toBe(true)
+      expect(within(leaveDialog()).getByText(/If you have not downloaded the code, it will be lost/)).toBeTruthy()
+      fireEvent.click(within(leaveDialog()).getByRole('button', { name: 'Wait' }))
+      expect(leaveDialog().open).toBe(false)
+      expect(navigate).not.toHaveBeenCalled()
+    })
+
+    it('leaves without asking once the code is downloaded', async () => {
+      URL.createObjectURL = () => 'blob:result'
+      URL.revokeObjectURL = () => {}
+      await renderApp()
+      await loadShop()
+      fireEvent.click(screen.getByRole('button', { name: /^Download/ }))
+      fireEvent.click(screen.getByRole('link', { name: 'All tools' }))
+      expect(leaveDialog().open).toBe(false)
+    })
   })
 })

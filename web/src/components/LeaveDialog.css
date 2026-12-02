@@ -1,0 +1,98 @@
+/* Modal of personal_web_style components/modals.md: native <dialog>, closed with ×, Escape or outside it. */
+
+.dialog {
+  width: min(480px, calc(100vw - 2rem));
+  max-height: 85dvh;
+  padding: 0;
+  border: var(--border-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--modal-shadow);
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+/* The padding is inside, so a click on the dialog itself is a click outside its content */
+.dialog__body {
+  padding: 1.5rem;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.dialog__close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog__close:hover,
+.dialog__close:focus-visible {
+  color: var(--text);
+}
+
+.dialog__text {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Fade of personal_web_style patterns/fade-in.md, block 3 of css/fade-in.css. Opens in every modern browser
+   (@starting-style); closes natively where `overlay` exists, and with utils/dialog.ts elsewhere. */
+.dialog[open],
+.dialog[open]::backdrop {
+  transition:
+    opacity var(--fade-modal-in),
+    transform var(--fade-modal-in);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(var(--fade-modal-scale));
+  }
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@supports (overlay: auto) {
+  .dialog,
+  .dialog::backdrop {
+    transition:
+      opacity var(--fade-modal-out),
+      transform var(--fade-modal-out),
+      overlay var(--fade-modal-out) allow-discrete,
+      display var(--fade-modal-out) allow-discrete;
+  }
+
+  .dialog:not([open]) {
+    opacity: 0;
+    transform: scale(var(--fade-modal-scale));
+  }
+  .dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+}

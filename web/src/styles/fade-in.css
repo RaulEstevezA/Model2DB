@@ -1,6 +1,7 @@
 /* Fade in copied from personal_web_style/patterns/fade-in.md.
-   Model2DB renders in the correct language from React and has no dialogs,
-   so only page/language transitions and reduced motion apply here. */
+   Model2DB renders in the correct language from React, so only page/language
+   transitions and reduced motion apply here. Its one dialog (leaving the page)
+   has the modal fade in components/LeaveDialog.css. */
 
 @view-transition {
   navigation: auto;

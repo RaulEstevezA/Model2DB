@@ -18,6 +18,8 @@ interface ResultPaneProps {
   generated: Generated | null
   onOutputChange: (id: string) => void
   onSettingsChange: (settings: OutputSettings) => void
+  /** Called after the code is downloaded */
+  onDownload: () => void
 }
 
 /** The name a file tab shows: the file's own name, and its path only when another file has the same name.
@@ -28,7 +30,7 @@ function tabLabels(names: string[]): string[] {
 }
 
 /** The schema for the chosen database, always up to date with the design. */
-export function ResultPane({ output, settings, generated, onOutputChange, onSettingsChange }: ResultPaneProps) {
+export function ResultPane({ output, settings, generated, onOutputChange, onSettingsChange, onDownload }: ResultPaneProps) {
   const { t } = useI18n()
   const { copied, copy } = useCopy()
   const [language, setLanguage] = useState<LanguageSupport | null>(null)
@@ -65,6 +67,7 @@ export function ResultPane({ output, settings, generated, onOutputChange, onSett
         new Blob([createZip(files.map(({ name, content }) => ({ name, content })))], { type: 'application/zip' }),
         generated.archiveName,
       )
+    onDownload()
   }
 
   return (

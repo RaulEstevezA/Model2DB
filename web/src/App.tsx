@@ -11,11 +11,13 @@ import { AppHeader } from './components/AppHeader.tsx'
 import { DesignPane } from './components/DesignPane.tsx'
 import { InputPane } from './components/InputPane.tsx'
 import { IntroPanel } from './components/IntroPanel.tsx'
+import { LeaveDialog } from './components/LeaveDialog.tsx'
 import { LinksPanel } from './components/LinksPanel.tsx'
 import { ProjectBar } from './components/ProjectBar.tsx'
 import { ResultPane } from './components/ResultPane.tsx'
 import { useDesigns } from './hooks/useDesigns.ts'
 import { useIncomingMessages } from './hooks/useIncomingModel.ts'
+import { useLeaveGuard } from './hooks/useLeaveGuard.ts'
 import { useOutputSettings } from './hooks/useOutputSettings.ts'
 import { useStartup } from './hooks/useStartup.ts'
 import { useStoredState } from './hooks/useStoredState.ts'
@@ -65,6 +67,11 @@ function App() {
     () => (schema && design ? generate(schema, design, output, settings, title) : null),
     [schema, design, output, settings, title],
   )
+
+  // The code downloaded last: any change makes a new result, which has not been downloaded
+  const [downloaded, setDownloaded] = useState<typeof generated>(null)
+  // Leaving loses the code not downloaded, unless the work is kept in this browser
+  const leave = useLeaveGuard(generated !== null && generated.files.length > 0 && generated !== downloaded && !remember)
 
   const hasWork = input.text.trim() !== ''
   const currentProject = useCallback(
@@ -208,12 +215,14 @@ function App() {
               generated={generated}
               onOutputChange={setOutput}
               onSettingsChange={setSettings}
+              onDownload={() => setDownloaded(generated)}
             />
           </div>
         </div>
         <LinksPanel />
       </main>
       <AppFooter />
+      <LeaveDialog open={leave.asking} onStay={leave.stay} onLeave={leave.confirm} />
     </div>
   )
 }

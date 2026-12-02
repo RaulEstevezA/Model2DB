@@ -38,7 +38,7 @@ export function LinksPanel() {
     <section className="links window">
       <div className="actions">
         {platform ? (
-          <a className="button" href={downloadUrl(platform, architecture)}>
+          <a className="button" href={downloadUrl(platform, architecture)} download>
             {t.downloadFor(architecture === 'arm64' && choice ? `${platform} ${ARCHITECTURE_NAMES.arm64}` : platform)}
           </a>
         ) : (
@@ -61,7 +61,9 @@ export function LinksPanel() {
         {platform && choice && (
           <>
             {' · '}
-            <a href={downloadUrl(platform, otherArchitecture)}>{t.otherArchitecture(ARCHITECTURE_NAMES[otherArchitecture])}</a>
+            <a href={downloadUrl(platform, otherArchitecture)} download>
+              {t.otherArchitecture(ARCHITECTURE_NAMES[otherArchitecture])}
+            </a>
           </>
         )}
         {platform && (
